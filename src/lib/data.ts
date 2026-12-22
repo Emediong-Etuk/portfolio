@@ -19,9 +19,9 @@ export async function getSkills() {
 }
 
 export async function getProjects() {
-  return prisma.project.findMany({ orderBy: { order: "asc" } });
+  return prisma.project.findMany({ where: { published: true }, orderBy: { order: "asc" } });
 }
 
 export async function getProjectBySlug(slug: string) {
-  return prisma.project.findUnique({ where: { slug } });
+  return prisma.project.findFirst({ where: { slug, published: true } });
 }

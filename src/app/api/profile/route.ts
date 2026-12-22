@@ -29,7 +29,11 @@ export async function PATCH(request: Request) {
     "contactEmail",
     "location",
   ] as const) {
-    if (typeof body[key] === "string") data[key] = body[key].trim() || null;
+    if (typeof body[key] === "string") {
+      const value = body[key].trim();
+      if (value) data[key] = value;
+      else if (key === "location") data[key] = null;
+    }
   }
 
   if (body.avatarMode === "github") {

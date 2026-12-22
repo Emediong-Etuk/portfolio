@@ -1,12 +1,14 @@
 import { PrismaClient } from "@prisma/client";
 import { profileData, servicesData, skillsData, projectsData } from "./seed-data";
+import { applyContentUpdates } from "./content-updates";
 
 const prisma = new PrismaClient();
 
 /**
  * Safe to run on every deploy: only seeds tables that are still empty,
  * so it never overwrites content edited through /admin after the first
- * deploy. This is what runs automatically as part of the Render build.
+ * deploy. One-time content updates (content-updates.ts) then run once each.
+ * This is what runs automatically as part of the Render build.
  */
 async function main() {
   if ((await prisma.profile.count()) === 0) {
@@ -25,6 +27,7 @@ async function main() {
     await prisma.project.createMany({ data: projectsData });
     console.log("Seeded projects.");
   }
+  await applyContentUpdates(prisma);
   console.log("ensure-seed done.");
 }
 

@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Github, Mail } from "lucide-react";
 import { getProfile, getProjects, getServices } from "@/lib/data";
+import { HeroIntro } from "@/components/hero-intro";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/reveal";
+import { Spotlight } from "@/components/spotlight";
 import { gmailComposeUrl } from "@/lib/email";
 import { recordPageView } from "@/lib/analytics";
 
@@ -18,7 +20,9 @@ export default async function HomePage() {
     getServices(),
   ]);
 
-  const featured = projects.slice(0, 4);
+  // Projects marked "Home page" in /admin, or the newest ones if none are.
+  const picked = projects.filter((p) => p.featured);
+  const featured = (picked.length > 0 ? picked : projects).slice(0, 6);
 
   return (
     <>
@@ -37,22 +41,19 @@ export default async function HomePage() {
                 fill
                 sizes="128px"
                 priority
+                unoptimized={profile.avatarSource === "CUSTOM"}
                 className="relative rounded-full border-2 border-[var(--surface-border)] object-cover"
               />
             </div>
           </Reveal>
 
           <Reveal delay={0.05}>
-            <p className="mb-4 font-[var(--font-mono)] text-xs uppercase tracking-[0.2em] text-[var(--color-accent-500)]">
+            <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-accent-500)]">
               {profile.role}
             </p>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <h1 className="text-balance font-[var(--font-hero)] text-xl font-bold leading-snug tracking-tight sm:text-2xl md:text-3xl">
-              {profile.tagline}
-            </h1>
-          </Reveal>
+          <HeroIntro tagline={profile.tagline} />
 
           <Reveal delay={0.26}>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
@@ -94,11 +95,11 @@ export default async function HomePage() {
           <Reveal>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-[var(--font-display)] text-2xl font-semibold sm:text-3xl">
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   Featured Work
                 </h2>
                 <p className="mt-2 text-sm text-[var(--text-muted)]">
-                  A handful of recent projects, pulled straight from GitHub.
+                  A handful of recent projects, straight from my GitHub.
                 </p>
               </div>
               <Link
@@ -109,9 +110,9 @@ export default async function HomePage() {
               </Link>
             </div>
           </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((project, i) => (
-              <Reveal key={project.id} delay={i * 0.06}>
+              <Reveal key={project.id} delay={(i % 3) * 0.06} className="h-full">
                 <ProjectCard project={project} />
               </Reveal>
             ))}
@@ -122,21 +123,21 @@ export default async function HomePage() {
       <section className="border-t border-[var(--surface-border)] bg-[var(--bg-subtle)] px-6 py-24">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <h2 className="font-[var(--font-display)] text-2xl font-semibold sm:text-3xl">
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">
               What I Do
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, i) => (
-              <Reveal key={service.id} delay={i * 0.05}>
-                <div className="h-full rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-6">
-                  <h3 className="font-[var(--font-display)] text-base font-semibold">
+              <Reveal key={service.id} delay={i * 0.05} className="h-full">
+                <Spotlight className="h-full rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--color-accent-400)]">
+                  <h3 className="font-display text-base font-semibold">
                     {service.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                     {service.description}
                   </p>
-                </div>
+                </Spotlight>
               </Reveal>
             ))}
           </div>
@@ -146,11 +147,11 @@ export default async function HomePage() {
       <section className="px-6 py-24">
         <Reveal>
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-3xl border border-[var(--surface-border)] bg-[var(--surface)] p-12 text-center">
-            <h2 className="font-[var(--font-display)] text-2xl font-semibold sm:text-3xl">
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">
               Have something to build?
             </h2>
             <p className="max-w-md text-sm text-[var(--text-muted)]">
-              I&apos;m always open to interesting backend and full-stack work.
+              I&apos;m always open to interesting backend, full-stack and AI work.
               Reach out and let&apos;s talk.
             </p>
             <a

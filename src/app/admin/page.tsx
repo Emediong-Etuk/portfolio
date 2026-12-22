@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--surface-border)]">
           <Lock size={16} className="text-[var(--text-muted)]" />
         </div>
-        <h1 className="font-[var(--font-display)] text-xl font-semibold">
+        <h1 className="font-display text-xl font-semibold">
           Admin Login
         </h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">

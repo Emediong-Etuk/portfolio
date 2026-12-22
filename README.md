@@ -11,8 +11,15 @@ Live site: [portfolio-ohos.onrender.com](https://portfolio-ohos.onrender.com)
 - Multi-page site: Home, About, Projects, Project detail, Contact
 - Projects, bio, services, and skills are all stored in a database — not
   hardcoded — so they can be edited without a code change or redeploy
-- `/admin` — a password-protected dashboard to add, edit, delete and reorder
-  projects, and to edit your bio/services/contact info
+- Searchable projects page with technology filters
+- `/admin`, a password-protected dashboard:
+  - **Overview**: page views, project opens and top pages for the last 7, 30
+    or 90 days, plus a JSON backup download
+  - **GitHub**: browse your repositories and add or remove them as projects.
+    Name, summary, tech stack, highlights and links are filled in from the repo
+  - **Projects**: drag to reorder, show/hide, pick the home page projects,
+    edit, delete, or change several at once
+  - **Skills & services** and **Profile**: everything else on the site
 - Profile photo defaults to your **GitHub avatar** (`github.com/<user>.png`),
   which updates automatically whenever you change your GitHub avatar — or you
   can switch to a custom image URL from the admin dashboard
@@ -42,6 +49,18 @@ with the password you set in `ADMIN_PASSWORD`.
 | `ADMIN_SESSION_SECRET`   | Random secret used to sign the admin session cookie (`openssl rand -hex 32`) |
 | `GITHUB_USERNAME`        | Used by the seed script to set your GitHub username/avatar          |
 
+| `GITHUB_TOKEN`           | Optional. Used to list repositories if no account is connected in `/admin` |
+
+### Connecting GitHub
+
+The GitHub tab in `/admin` lists the public repositories of your GitHub
+username without any setup. To include private repositories and avoid
+GitHub's low limit for anonymous requests, choose **Connect GitHub** and paste
+a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
+with **Contents: Read-only**. It is encrypted with a key derived from
+`ADMIN_SESSION_SECRET` and never sent to the browser. If you change that
+secret, connect again.
+
 ### Editing content
 
 `npm run db:seed` is a **destructive dev-only reset** — it wipes and
@@ -50,6 +69,9 @@ live, use `/admin` for all day-to-day edits (projects, bio, services,
 avatar). Deploys run `npm run db:ensure-seed` instead, which only seeds
 tables that are still empty and never touches existing data, so your
 `/admin` edits survive every redeploy.
+
+When a release needs to change content that is already live, add an entry to
+`prisma/content-updates.ts`. Each entry runs once, on the next deploy.
 
 ## Deployment (Railway)
 

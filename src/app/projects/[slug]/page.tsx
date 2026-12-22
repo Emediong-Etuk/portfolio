@@ -41,7 +41,7 @@ export default async function ProjectDetailPage({
           <ArrowLeft size={14} /> All projects
         </Link>
 
-        <h1 className="font-[var(--font-display)] text-3xl font-semibold sm:text-4xl">
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">
           {project.name}
         </h1>
         <p className="mt-3 text-base text-[var(--text-muted)]">{project.summary}</p>
@@ -73,7 +73,7 @@ export default async function ProjectDetailPage({
           {project.techStack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-[var(--surface-border)] bg-[var(--surface)] px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--text-muted)]"
+              className="rounded-full border border-[var(--surface-border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]"
             >
               {tech}
             </span>
@@ -83,7 +83,7 @@ export default async function ProjectDetailPage({
 
       <Reveal delay={0.15}>
         <div className="mt-10 space-y-3">
-          <h2 className="font-[var(--font-display)] text-lg font-semibold">
+          <h2 className="font-display text-lg font-semibold">
             Overview
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-muted)]">
@@ -101,7 +101,7 @@ export default async function ProjectDetailPage({
       {project.highlights.length > 0 && (
         <Reveal delay={0.2}>
           <div className="mt-10">
-            <h2 className="font-[var(--font-display)] text-lg font-semibold">
+            <h2 className="font-display text-lg font-semibold">
               Highlights
             </h2>
             <ul className="mt-4 space-y-2.5">

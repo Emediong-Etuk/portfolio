@@ -1,12 +1,15 @@
 import { githubAvatarUrl } from "../src/lib/github";
+import { recentProjects } from "./recent-projects";
 
 export const GITHUB_USERNAME = process.env.GITHUB_USERNAME || "Emediong-Etuk";
+
+export const TAGLINE =
+  "Hi, I'm Emediong. I build products end-to-end: Laravel APIs and solid data models on the backend, with Next.js on the front. I'm also an AI engineer who builds projects with Claude Code.";
 
 export const profileData = {
   name: "Emediong Etuk",
   role: "Backend-Focused Full-Stack Developer",
-  tagline:
-    "I build products end-to-end — Laravel APIs and solid data models on the backend, React/Next.js on the front.",
+  tagline: TAGLINE,
   bio: "I'm a backend-focused full-stack developer who enjoys building complete products, not just demos. Most of my work starts with the data model and the API — Laravel and PHP on the backend, MySQL or Postgres underneath — and extends into the React and Next.js interfaces that consume it. Recent projects span fintech, SaaS, and Web3: pooled crypto purchasing, multi-tenant project management, and an AI-assisted payroll wallet. I like clean architecture, sensible abstractions, and shipping things that actually work.",
   githubUsername: GITHUB_USERNAME,
   githubUrl: `https://github.com/${GITHUB_USERNAME}`,
@@ -69,7 +72,7 @@ export const skillsData = [
   { name: "Time Management", category: "SOFT" as const, order: 7 },
 ];
 
-export const projectsData = [
+const earlierProjects = [
   {
     slug: "tessera-clubs",
     name: "Tessera Clubs",
@@ -87,8 +90,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/Tessera-Clubs`,
     liveUrl: "https://tessera-clubs.onrender.com",
-    featured: true,
-    order: 0,
   },
   {
     slug: "saas-project-management-tool",
@@ -107,8 +108,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/SAAS-Project-Management-Tool`,
     liveUrl: null,
-    featured: true,
-    order: 1,
   },
   {
     slug: "saas-project-management-tool-frontend",
@@ -126,8 +125,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/SAAS-project-management-tool-frontend`,
     liveUrl: null,
-    featured: true,
-    order: 2,
   },
   {
     slug: "harbor",
@@ -145,8 +142,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/harbor`,
     liveUrl: null,
-    featured: true,
-    order: 3,
   },
   {
     slug: "showingkit",
@@ -163,8 +158,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/showingkit`,
     liveUrl: null,
-    featured: true,
-    order: 4,
   },
   {
     slug: "blogapp",
@@ -181,8 +174,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/BlogApp`,
     liveUrl: null,
-    featured: true,
-    order: 5,
   },
   {
     slug: "chirper2",
@@ -198,8 +189,6 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/Chirper2`,
     liveUrl: null,
-    featured: true,
-    order: 6,
   },
   {
     slug: "movie",
@@ -212,8 +201,6 @@ export const projectsData = [
     highlights: ["Custom token-based email verification flow", "Movie/User relational data model"],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/Movie`,
     liveUrl: null,
-    featured: true,
-    order: 7,
   },
   {
     slug: "miniblogsite",
@@ -226,8 +213,6 @@ export const projectsData = [
     highlights: ["Simple, clean BlogPost/User relational model", "Blade-based views and routing"],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/miniblogsite`,
     liveUrl: null,
-    featured: true,
-    order: 8,
   },
   {
     slug: "forager-ai",
@@ -243,7 +228,17 @@ export const projectsData = [
     ],
     repoUrl: `https://github.com/${GITHUB_USERNAME}/Forager-AI`,
     liveUrl: null,
-    featured: true,
-    order: 9,
   },
 ];
+
+export const recentProjectsData = recentProjects.map(({ repo, featured, ...project }) => ({
+  ...project,
+  role: "Full-stack developer",
+  repoUrl: `https://github.com/${GITHUB_USERNAME}/${repo}`,
+  featured: featured ?? false,
+}));
+
+export const projectsData = [
+  ...recentProjectsData,
+  ...earlierProjects.map((project) => ({ ...project, featured: false })),
+].map((project, order) => ({ ...project, order }));

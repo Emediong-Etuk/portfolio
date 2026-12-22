@@ -4,11 +4,24 @@ import { getAnalyticsSummary } from "@/lib/analytics";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminDashboardPage() {
-  const [profile, projects, analytics] = await Promise.all([
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
+  const [profile, projects, services, skills, analytics] = await Promise.all([
     prisma.profile.findFirst(),
     prisma.project.findMany({ orderBy: { order: "asc" } }),
-    getAnalyticsSummary(),
+    prisma.service.findMany({
+      orderBy: { order: "asc" },
+      select: { id: true, title: true, description: true },
+    }),
+    prisma.skill.findMany({
+      orderBy: { order: "asc" },
+      select: { id: true, name: true, category: true },
+    }),
+    getAnalyticsSummary(30),
   ]);
 
   if (!profile) {
@@ -21,8 +34,10 @@ export default async function AdminDashboardPage() {
 
   return (
     <AdminDashboard
+      initialTab={typeof tab === "string" ? tab : undefined}
       initialProfile={profile}
       initialProjects={projects}
+      initialContent={{ services, skills }}
       analytics={analytics}
     />
   );

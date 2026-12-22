@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import type { Profile } from "@prisma/client";
 import { githubAvatarUrl } from "@/lib/github";
+import { api, errorMessage } from "@/components/admin/api";
+import { Button, Field, inputClass, useToast } from "@/components/admin/ui";
 
 export function ProfileForm({
   profile,
@@ -26,8 +28,8 @@ export function ProfileForm({
   const [customAvatarUrl, setCustomAvatarUrl] = useState(
     profile.avatarSource === "CUSTOM" ? profile.avatarUrl : ""
   );
+  const toast = useToast();
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   const previewUrl =
     avatarMode === "github"
@@ -37,35 +39,24 @@ export function ProfileForm({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setMessage(null);
     try {
-      const res = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          githubUrl: `https://github.com/${values.githubUsername}`,
-          avatarMode,
-          avatarUrl: avatarMode === "custom" ? customAvatarUrl : undefined,
-        }),
+      const updated = await api<Profile>("/api/profile", "PATCH", {
+        ...values,
+        githubUrl: `https://github.com/${values.githubUsername}`,
+        avatarMode,
+        avatarUrl: avatarMode === "custom" ? customAvatarUrl : undefined,
       });
-      if (res.ok) {
-        const updated = await res.json();
-        onSaved(updated);
-        setMessage("Saved.");
-      } else {
-        setMessage("Something went wrong.");
-      }
+      onSaved(updated);
+      toast("Profile saved");
+    } catch (e) {
+      toast(errorMessage(e), "error");
     } finally {
       setSaving(false);
     }
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-[var(--surface-border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent-400)]";
-
   return (
-    <form onSubmit={handleSubmit} className="grid gap-4 max-w-xl">
+    <form onSubmit={handleSubmit} className="grid max-w-2xl gap-5">
       <div className="flex items-center gap-4">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[var(--surface-border)] bg-[var(--bg-subtle)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary external URL, not known ahead of time */}
@@ -82,6 +73,7 @@ export function ProfileForm({
           <label className="flex items-center gap-2">
             <input
               type="radio"
+              className="accent-[var(--color-accent-500)]"
               name="avatarMode"
               checked={avatarMode === "github"}
               onChange={() => setAvatarMode("github")}
@@ -91,6 +83,7 @@ export function ProfileForm({
           <label className="flex items-center gap-2">
             <input
               type="radio"
+              className="accent-[var(--color-accent-500)]"
               name="avatarMode"
               checked={avatarMode === "custom"}
               onChange={() => setAvatarMode("custom")}
@@ -110,50 +103,46 @@ export function ProfileForm({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
-          Name
+        <Field label="Name">
           <input
             required
             className={inputClass}
             value={values.name}
             onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
           />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
-          Role / headline
+        </Field>
+        <Field label="Role / headline">
           <input
             required
             className={inputClass}
             value={values.role}
             onChange={(e) => setValues((v) => ({ ...v, role: e.target.value }))}
           />
-        </label>
+        </Field>
       </div>
 
-      <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
-        Tagline (hero heading)
-        <input
+      <Field label="Intro" hint="The first sentence becomes the big heading on your home page. The rest goes underneath.">
+        <textarea
           required
+          rows={3}
           className={inputClass}
           value={values.tagline}
           onChange={(e) => setValues((v) => ({ ...v, tagline: e.target.value }))}
         />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
-        Bio
+      <Field label="Bio">
         <textarea
           required
-          rows={4}
+          rows={6}
           className={inputClass}
           value={values.bio}
           onChange={(e) => setValues((v) => ({ ...v, bio: e.target.value }))}
         />
-      </label>
+      </Field>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
-          GitHub username
+        <Field label="GitHub username">
           <input
             required
             className={inputClass}
@@ -162,9 +151,8 @@ export function ProfileForm({
               setValues((v) => ({ ...v, githubUsername: e.target.value }))
             }
           />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
-          Contact email
+        </Field>
+        <Field label="Contact email">
           <input
             required
             type="email"
@@ -174,18 +162,21 @@ export function ProfileForm({
               setValues((v) => ({ ...v, contactEmail: e.target.value }))
             }
           />
-        </label>
+        </Field>
       </div>
 
+      <Field label="Location (optional)">
+        <input
+          className={inputClass}
+          value={values.location}
+          onChange={(e) => setValues((v) => ({ ...v, location: e.target.value }))}
+        />
+      </Field>
+
       <div className="mt-1 flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-[var(--color-accent-500)] px-4 py-2 text-xs font-medium text-white disabled:opacity-60"
-        >
-          {saving ? "Saving..." : "Save profile"}
-        </button>
-        {message && <span className="text-xs text-[var(--text-muted)]">{message}</span>}
+        <Button type="submit" variant="primary" busy={saving}>
+          Save profile
+        </Button>
       </div>
     </form>
   );

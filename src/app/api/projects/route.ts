@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { repoKey } from "@/lib/github";
+import { httpUrl, stringList } from "@/lib/validate";
 
 function slugify(input: string) {
   return input
@@ -10,7 +12,7 @@ function slugify(input: string) {
 }
 
 export async function GET() {
-  const projects = await prisma.project.findMany({ orderBy: { order: "asc" } });
+  const projects = await prisma.project.findMany({ where: { published: true }, orderBy: { order: "asc" } });
   return NextResponse.json(projects);
 }
 
@@ -19,8 +21,13 @@ export async function POST(request: Request) {
   if (!body || typeof body.name !== "string" || !body.name.trim()) {
     return NextResponse.json({ error: "Project name is required" }, { status: 400 });
   }
-  if (typeof body.repoUrl !== "string" || !body.repoUrl.trim()) {
-    return NextResponse.json({ error: "Repo URL is required" }, { status: 400 });
+  const repoUrl = httpUrl(body.repoUrl);
+  if (!repoUrl) {
+    return NextResponse.json({ error: "A valid repo URL is required" }, { status: 400 });
+  }
+  const others = await prisma.project.findMany({ select: { repoUrl: true } });
+  if (others.some((p) => repoKey(p.repoUrl) === repoKey(repoUrl))) {
+    return NextResponse.json({ error: "That repository is already in your projects" }, { status: 409 });
   }
 
   const baseSlug = slugify(body.slug || body.name);
@@ -30,7 +37,8 @@ export async function POST(request: Request) {
     slug = `${baseSlug}-${suffix++}`;
   }
 
-  const maxOrder = await prisma.project.aggregate({ _max: { order: true } });
+  // New projects go to the top of the list.
+  const first = await prisma.project.aggregate({ _min: { order: true } });
 
   const project = await prisma.project.create({
     data: {
@@ -39,12 +47,13 @@ export async function POST(request: Request) {
       summary: body.summary?.trim() || "",
       description: body.description?.trim() || "",
       role: body.role?.trim() || null,
-      techStack: Array.isArray(body.techStack) ? body.techStack : [],
-      highlights: Array.isArray(body.highlights) ? body.highlights : [],
-      repoUrl: body.repoUrl.trim(),
-      liveUrl: body.liveUrl?.trim() || null,
-      featured: body.featured ?? true,
-      order: (maxOrder._max.order ?? -1) + 1,
+      techStack: stringList(body.techStack),
+      highlights: stringList(body.highlights),
+      repoUrl,
+      liveUrl: httpUrl(body.liveUrl),
+      published: body.published ?? true,
+      featured: body.featured ?? false,
+      order: (first._min.order ?? 1) - 1,
     },
   });
 

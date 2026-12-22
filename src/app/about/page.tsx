@@ -29,17 +29,21 @@ export default async function AboutPage() {
               alt={profile.name}
               fill
               sizes="112px"
+              unoptimized={profile.avatarSource === "CUSTOM"}
               className="rounded-2xl border border-[var(--surface-border)] object-cover"
             />
           </div>
           <div>
-            <h1 className="font-[var(--font-display)] text-3xl font-semibold sm:text-4xl">
+            <h1 className="font-display text-3xl font-semibold sm:text-4xl">
               About {profile.name.split(" ")[0]}
             </h1>
             <p className="mt-1 text-sm font-medium text-[var(--color-accent-500)]">
               {profile.role}
+              {profile.location && (
+                <span className="font-normal text-[var(--text-muted)]"> · {profile.location}</span>
+              )}
             </p>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-5 max-w-2xl whitespace-pre-line text-base leading-relaxed text-[var(--text-muted)]">
               {profile.bio}
             </p>
           </div>
@@ -48,7 +52,7 @@ export default async function AboutPage() {
 
       <Reveal delay={0.1}>
         <div className="mt-16">
-          <h2 className="font-[var(--font-display)] text-xl font-semibold">
+          <h2 className="font-display text-xl font-semibold">
             Services
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -70,14 +74,14 @@ export default async function AboutPage() {
       <Reveal delay={0.15}>
         <div className="mt-16 grid gap-10 sm:grid-cols-2">
           <div>
-            <h2 className="font-[var(--font-display)] text-xl font-semibold">
+            <h2 className="font-display text-xl font-semibold">
               Technical Skills
             </h2>
             <div className="mt-5 flex flex-wrap gap-2">
               {technical.map((skill) => (
                 <span
                   key={skill.id}
-                  className="rounded-full border border-[var(--surface-border)] bg-[var(--surface)] px-3.5 py-1.5 font-[var(--font-mono)] text-xs text-[var(--text)]"
+                  className="rounded-full border border-[var(--surface-border)] bg-[var(--surface)] px-3.5 py-1.5 font-mono text-xs text-[var(--text)]"
                 >
                   {skill.name}
                 </span>
@@ -85,7 +89,7 @@ export default async function AboutPage() {
             </div>
           </div>
           <div>
-            <h2 className="font-[var(--font-display)] text-xl font-semibold">
+            <h2 className="font-display text-xl font-semibold">
               Soft Skills
             </h2>
             <div className="mt-5 flex flex-wrap gap-2">

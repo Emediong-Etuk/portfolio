@@ -57,7 +57,10 @@ model Project {
   highlights   String[]
   repoUrl      String
   liveUrl      String?
-  featured     Boolean  @default(true)
+  // Hidden projects stay in /admin but never appear on the public site.
+  published    Boolean  @default(true)
+  // Featured projects are the ones shown on the home page.
+  featured     Boolean  @default(false)
   order        Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -84,4 +87,21 @@ model ProjectClick {
 
   @@index([projectId])
   @@index([createdAt])
+}
+
+// The GitHub account connected from /admin. At most one row. The token is
+// stored encrypted (see src/lib/crypto.ts) and never sent to the browser.
+model GithubConnection {
+  id             String   @id @default("default")
+  login          String
+  tokenEncrypted String
+  tokenHint      String
+  connectedAt    DateTime @default(now())
+}
+
+// Remembers which one-time content updates (prisma/content-updates.ts) have
+// already run, so a redeploy never repeats them over edits made in /admin.
+model ContentUpdate {
+  key       String   @id
+  appliedAt DateTime @default(now())
 }

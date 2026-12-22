@@ -17,14 +17,14 @@ export default async function ContactPage() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-6 py-20 text-center">
       <Reveal>
-        <p className="font-[var(--font-mono)] text-xs uppercase tracking-[0.2em] text-[var(--color-accent-500)]">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-accent-500)]">
           Get in touch
         </p>
-        <h1 className="mt-4 font-[var(--font-display)] text-3xl font-semibold sm:text-4xl">
+        <h1 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">
           Let&apos;s build something.
         </h1>
         <p className="mt-4 text-base text-[var(--text-muted)]">
-          Whether it&apos;s a backend API, a full-stack app, or a Laravel
+          Whether it&apos;s an AI agent, a backend API, or a full-stack
           project that needs a second pair of hands — I&apos;d like to hear
           about it.
         </p>
@@ -55,7 +55,7 @@ export default async function ContactPage() {
 
       <Reveal delay={0.16}>
         <div className="mt-8 flex items-center gap-2 rounded-full border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text-muted)]">
-          <span className="font-[var(--font-mono)]">{profile.contactEmail}</span>
+          <span className="font-mono">{profile.contactEmail}</span>
           <CopyEmailButton email={profile.contactEmail}>
             <Copy size={13} />
           </CopyEmailButton>
