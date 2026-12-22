@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { TAGLINE, recentProjectsData } from "./seed-data";
+import { ROLE, TAGLINE, recentProjectsData } from "./seed-data";
 import { repoKey } from "../src/lib/github";
 
 /**
@@ -27,6 +27,16 @@ const updates: { key: string; run: (tx: Prisma.TransactionClient) => Promise<voi
       });
       await tx.project.createMany({
         data: missing.map((project, order) => ({ ...project, order })),
+      });
+    },
+  },
+  {
+    key: "2026-12-ai-engineer-headline",
+    async run(tx) {
+      // Leaves the headline alone if it has been edited in /admin since.
+      await tx.profile.updateMany({
+        where: { role: "Laravel Backend Developer" },
+        data: { role: ROLE },
       });
     },
   },

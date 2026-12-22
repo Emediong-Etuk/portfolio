@@ -3,12 +3,14 @@ import { recentProjects } from "./recent-projects";
 
 export const GITHUB_USERNAME = process.env.GITHUB_USERNAME || "Emediong-Etuk";
 
+export const ROLE = "Laravel Backend Developer & AI Engineer";
+
 export const TAGLINE =
   "Hi, I'm Emediong. I build products end-to-end: Laravel APIs and solid data models on the backend, with Next.js on the front. I'm also an AI engineer who builds projects with Claude Code.";
 
 export const profileData = {
   name: "Emediong Etuk",
-  role: "Backend-Focused Full-Stack Developer",
+  role: ROLE,
   tagline: TAGLINE,
   bio: "I'm a backend-focused full-stack developer who enjoys building complete products, not just demos. Most of my work starts with the data model and the API — Laravel and PHP on the backend, MySQL or Postgres underneath — and extends into the React and Next.js interfaces that consume it. Recent projects span fintech, SaaS, and Web3: pooled crypto purchasing, multi-tenant project management, and an AI-assisted payroll wallet. I like clean architecture, sensible abstractions, and shipping things that actually work.",
   githubUsername: GITHUB_USERNAME,
