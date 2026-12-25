@@ -124,6 +124,20 @@ provision Postgres, set
 time (or fold the migrate/seed into your start command as `railway.toml`
 does, if your platform's build step can't reach the database).
 
+## How it was built
+
+The first version was built and deployed in September 2026, then the interface and dashboard were rebuilt in December 2026.
+
+**1. Content in a database.** Projects, bio, services and skills live in PostgreSQL instead of in the code. That is what makes the `/admin` dashboard possible: the site changes without a redeploy.
+
+**2. Finding a host.** The site was set up for Render first, whose free plan allows one Postgres database per account. Railway was then added as a second option. Along the way, the build tools (Prisma, tsx, Tailwind and TypeScript) moved from development to normal dependencies so that hosted builds could find them.
+
+**3. Deploys that can't erase edits.** The development seed wipes every table. A separate script, [`prisma/ensure-seed.ts`](prisma/ensure-seed.ts), runs on deploys and only fills tables that are empty. One-off changes to live content go in [`prisma/content-updates.ts`](prisma/content-updates.ts), where each entry runs once.
+
+**4. Built-in analytics.** Page views and project opens are recorded in the site's own database and shown in the dashboard.
+
+**5. The December rebuild.** The interface and dashboard were redesigned, and projects can now be imported from GitHub. The import fills in the name, summary, tech stack and links from the repository. If you connect a GitHub token, it is encrypted and never sent to the browser.
+
 ## Tech stack
 
 - Next.js 15 (App Router, Server Components)
